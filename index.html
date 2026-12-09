@@ -272,7 +272,6 @@ footer small{display:block;opacity:.4;font-size:12px;margin-top:6px}
 <div class="f"><label for="size">מספר עובדים בארגון</label><select id="size"><option value="">בחרו</option><option>עד 50</option><option>51–200</option><option>201–500</option><option>501–1,000</option><option>מעל 1,000</option></select></div>
 <div class="f"><label for="tel">טלפון</label><input id="tel" type="tel" required autocomplete="tel" dir="ltr"><span class="err"></span></div>
 <div class="f"><label for="mail">כתובת מייל</label><input id="mail" type="email" required autocomplete="email" dir="ltr"><span class="err"></span></div>
-<div class="full"><span class="lab" id="intL">תחומי פעילות שמעניינים אתכם (אפשר בחירה מרובה)</span><div class="chips" id="chips" role="group" aria-labelledby="intL"></div></div>
 <div class="months" id="months"></div>
 <div class="hp" aria-hidden="true"><label for="website">אתר</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 <button class="submit" type="submit" id="submitBtn">שלחו ונבנה יחד את 2027 ←</button>
@@ -300,7 +299,6 @@ const SEASONS=[
 const M=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const PLAN=[['ט״ו בשבט','טיול משפחות עם נטיעות, שתילות ופעילות בטבע.','plant'],['חורף בטבע','טיול בעקבות זרימות נחלים ומפלי חורף.','mud'],['יוצאים בעקבות האביב','טיול משפחות בעקבות הפריחה או טיול ליקוט.','poppy'],['פסח וחול המועד','משחק ניווט או פעילות הרפתקאות בטבע.','picnic'],['זמן לגיבוש','ימי גיבוש לצוותים, טיול עששיות או טיול שקיעה.','sun'],['פותחים את הקיץ','טיול משפחות ופעילות מים בנחל הקיבוצים או טיול קיבוצי לחג השבועות.','river'],['שקיעה ביחד','טיול שקיעה, פיקניק ופעילות חווייתית למשפחות.','sunset'],['לילה בחוץ','טיול עששיות, פעילות לילית וקומזיץ למשפחות.','fire'],['מתחילים שנה חדשה','חוויית גיבוש מיוחדת לצוות או סיור קולינרי לפתיחת השנה.','ink'],['יוצאים לגלות','סיור שווקים, סיור גרפיטי או סיור קולינרי לעובדים, או טיול בקיבוץ עין השופט לחג הסוכות.','market'],['הסתיו מגיע','טיול משפחות בטבע או פעילות גיבוש עונתית.','mud'],['חנוכה וחג החגים','סיור חנוכיות בירושלים, סיור חג החגים בחיפה או טיול עששיות בסגנון חנוכה.','jlm']];
 const seasonOf=i=>i<2?0:i<4?1:i<8?2:3;
-const INTS=['טיולי משפחות','ימי גיבוש','טיולי טבע ונחלים','טיולי מים','שקיעה ועששיות','קומזיץ ופעילות לילית','קווסטים וניווט','סיורים וקולינריה','טיולי חג','הפנינג ספורטיבי'];
 
 /* seasons accordion */
 const acc=$('#acc');
@@ -334,7 +332,6 @@ const sync=()=>{document.querySelectorAll('.m').forEach(m=>{const on=sel.has(+m.
 $('#months').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)toggle(+b.dataset.i);});
 
 /* form */
-$('#chips').innerHTML=INTS.map((t,i)=>`<label><input type="checkbox" id="in${i}" value="${t}"><span>${t}</span></label>`).join('');
 const form=$('#form');
 const msgs={org:'נא למלא את שם הארגון',who:'נא למלא שם איש קשר',tel:'נא למלא מספר טלפון',mail:'נא למלא כתובת מייל תקינה'};
 /* Google Apps Script web-app URL (ends with /exec). Leave empty to run as a mockup. */
@@ -348,7 +345,6 @@ form.addEventListener('submit',async e=>{e.preventDefault();if(sending)return;le
  const org=$('#org').value.trim(),n=sel.size;
  if(SHEET_URL){
   const data=new URLSearchParams({org,contact:$('#who').value.trim(),role:$('#role').value.trim(),size:$('#size').value,phone:$('#tel').value.trim(),email:$('#mail').value.trim(),
-   interests:[...document.querySelectorAll('#chips input:checked')].map(i=>i.value).join(', '),
    months:[...sel].sort((a,b)=>a-b).map(i=>M[i]+' – '+PLAN[i][0]).join(', '),
    utm_source:qs.get('utm_source')||'',utm_medium:qs.get('utm_medium')||'',utm_campaign:qs.get('utm_campaign')||'',page:location.href.split('#')[0],website:$('#website').value});
   const btn=$('#submitBtn'),errEl=$('#sendErr');sending=true;btn.disabled=true;btn.textContent='שולחים...';errEl.textContent='';
