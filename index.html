@@ -96,10 +96,9 @@ a{color:inherit}
 
 /* ticker */
 .ticker{background:var(--sun);overflow:hidden;direction:ltr;padding:14px 0}
-.track{display:flex;width:max-content;animation:tick 38s linear infinite}
-.ticker:hover .track{animation-play-state:paused}
+.track{display:flex;width:max-content;animation:tick 70s linear infinite;will-change:transform}
 .track span{font-size:clamp(46px,5.4vw,78px);white-space:nowrap;padding-inline:.25em;direction:rtl}
-@keyframes tick{to{transform:translateX(50%)}}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 /* plan */
 .phead{display:flex;justify-content:space-between;align-items:end;gap:20px 40px;flex-wrap:wrap}
@@ -202,7 +201,7 @@ footer small{display:block;opacity:.4;font-size:12px;margin-top:6px}
 @media(max-width:420px){.year{font-size:58vw}}
 .swipe{display:none;justify-content:space-between;align-items:center;margin-top:18px;font-size:14px;opacity:.7}
 .dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:4px;background:rgba(251,246,238,.3);transition:width .3s,background .3s}.dots i.on{width:24px;background:var(--sun)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv{opacity:1;transform:none}.track{animation:tick 70s linear infinite!important}}
 </style>
 </head>
 <body>
