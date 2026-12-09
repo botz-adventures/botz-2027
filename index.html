@@ -338,7 +338,7 @@ $('#chips').innerHTML=INTS.map((t,i)=>`<label><input type="checkbox" id="in${i}"
 const form=$('#form');
 const msgs={org:'נא למלא את שם הארגון',who:'נא למלא שם איש קשר',tel:'נא למלא מספר טלפון',mail:'נא למלא כתובת מייל תקינה'};
 /* Google Apps Script web-app URL (ends with /exec). Leave empty to run as a mockup. */
-const SHEET_URL='';
+const SHEET_URL='https://script.google.com/macros/s/AKfycbwBUsAkyofvP_PLrN0vDRN0WQNjcMgV_f4UpNPWfzsTbYDgbkdnJ0pvnePNsmXSRylL/exec';
 if(!SHEET_URL)$('#mockNote').hidden=false;
 const qs=new URLSearchParams(location.search);
 let sending=false;
