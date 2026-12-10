@@ -92,7 +92,13 @@ a{color:inherit}
 .body .sub{color:var(--sun);font-weight:500;margin-top:6px}
 .body p{opacity:.78;font-size:16px;margin-top:8px;max-width:40ch}
 .body ul{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-.body li{border:1px solid rgba(251,246,238,.35);border-radius:999px;padding:7px 14px;font-weight:500;font-size:15px;background:rgba(28,24,20,.35);backdrop-filter:blur(4px)}
+.body li{display:block}
+.act{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(251,246,238,.35);border-radius:999px;padding:7px 14px;font:inherit;font-weight:500;font-size:15px;line-height:1.35;text-align:start;color:inherit;background:rgba(28,24,20,.35);backdrop-filter:blur(4px);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.act::before{content:'+';font-weight:700;font-size:17px;line-height:1}
+.act:hover{background:rgba(28,24,20,.6);border-color:rgba(251,246,238,.7)}
+.act:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.act[aria-pressed="true"]{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.act[aria-pressed="true"]::before{content:'✓';font-size:14px}
 .body li.x{display:none}.card.full .body li.x{display:block}
 .sname{display:none}
 .more{display:flex;align-items:center;justify-content:center;margin:14px auto 0;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(251,246,238,.6);background:rgba(28,24,20,.4);color:#fff;cursor:pointer;backdrop-filter:blur(4px);transition:transform .3s,background .2s}
@@ -316,7 +322,7 @@ const seasonOf=i=>i<2?0:i<4?1:i<8?2:3;
 
 /* seasons accordion */
 const acc=$('#acc'),SHOW=4;
-acc.innerHTML=SEASONS.map((z,i)=>`<article class="card${i?'':' on'}" tabindex="0" data-i="${i}" aria-expanded="${!i}"><img src="img/${z.img}.jpg" alt="" loading="lazy"><span class="tag">${z.tag}</span><span class="word k">${z.word}</span><span class="sname k" aria-hidden="true">${z.word}</span><div class="body"><h3>${z.h}</h3>${z.sub?`<p class="sub">${z.sub}</p>`:''}<p>${z.p}</p><ul>${z.items.map((t,k)=>`<li${k>=SHOW?' class="x"':''}>${t}</li>`).join('')}</ul>${z.items.length>SHOW?`<button type="button" class="more" aria-expanded="false" aria-label="עוד פעילויות"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}</div></article>`).join('');
+acc.innerHTML=SEASONS.map((z,i)=>`<article class="card${i?'':' on'}" tabindex="0" data-i="${i}" aria-expanded="${!i}"><img src="img/${z.img}.jpg" alt="" loading="lazy"><span class="tag">${z.tag}</span><span class="word k">${z.word}</span><span class="sname k" aria-hidden="true">${z.word}</span><div class="body"><h3>${z.h}</h3>${z.sub?`<p class="sub">${z.sub}</p>`:''}<p>${z.p}</p><ul>${z.items.map((t,k)=>`<li${k>=SHOW?' class="x"':''}><button type="button" class="act" data-a="${i}:${k}" aria-pressed="false">${t}</button></li>`).join('')}</ul>${z.items.length>SHOW?`<button type="button" class="more" aria-expanded="false" aria-label="עוד פעילויות"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}</div></article>`).join('');
 const cards=[...acc.children],dots=[...$('#dots').children];
 const setFull=(c,on)=>{c.classList.toggle('full',on);const b=c.querySelector('.more');if(b){b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'פחות פעילויות':'עוד פעילויות');}};
 const open=i=>cards.forEach((c,j)=>{if(j!==i&&c.classList.contains('on'))setFull(c,false);c.classList.toggle('on',j===i);c.setAttribute('aria-expanded',j===i)});
@@ -338,14 +344,21 @@ $('#filters').innerHTML=filters.map((f,i)=>`<button type="button" data-f="${i-1}
 $('#grid').innerHTML=PLAN.map(([t,d,v],i)=>{const nn=String(i+1).padStart(2,'0');const photo=!['mud','sun','ink'].includes(v);return `<article class="m rv" data-s="${seasonOf(i)}" data-i="${i}"><div class="blk ${photo?'':v}">${photo?`<img src="img/${v}.jpg" alt="" loading="lazy">`:`<span class="k">${nn}</span>`}<span class="picked-badge">✓ בתוכנית</span></div><p class="lbl">${nn} · ${M[i]}</p><h3>${t}</h3><p>${d}</p><button type="button" class="add" aria-pressed="false">+ להוסיף לתוכנית</button></article>`}).join('');
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=+b.dataset.f;[...$('#filters').children].forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.m').forEach(m=>m.classList.toggle('dim',f>=0&&+m.dataset.s!==f));});
 const toggle=i=>{sel.has(i)?sel.delete(i):sel.add(i);sync();};
+const acts=new Set();
+const actName=a=>{const[s,k]=a.split(':').map(Number);return SEASONS[s].word+' · '+SEASONS[s].items[k];};
+const actKey=a=>a.split(':').map(Number).reduce((s,k)=>s*100+k);
+const toggleAct=a=>{acts.has(a)?acts.delete(a):acts.add(a);sync();};
+acc.addEventListener('click',e=>{const b=e.target.closest('.act');if(!b)return;e.stopPropagation();toggleAct(b.dataset.a);});
+const total=()=>sel.size+acts.size;
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;toggle(+b.closest('.m').dataset.i);});
 const sync=()=>{document.querySelectorAll('.m').forEach(m=>{const on=sel.has(+m.dataset.i);m.classList.toggle('sel',on);const b=m.querySelector('.add');b.setAttribute('aria-pressed',on);b.textContent=on?'✓ בתוכנית שלנו':'+ להוסיף לתוכנית';});
- const l=[...sel].sort((a,b)=>a-b);const box=$('#months');
- box.innerHTML=l.length?'<b>החודשים שבחרתם מהתוכנית לדוגמה</b>'+l.map(i=>`<span class="mt">${M[i]} · ${PLAN[i][0]}<button type="button" data-i="${i}" aria-label="הסרת ${M[i]}">×</button></span>`).join(''):'<b>עוד לא בחרתם חודשים</b>אפשר להוסיף חודשים מהתוכנית לדוגמה, והם יצורפו לפנייה.';
- $('#navCta').textContent=l.length?`בונים את 2027 (${l.length})`:'בונים את 2027';
- $('#barTxt').textContent=l.length===1?'בחרתם חודש אחד לתוכנית':`בחרתם ${l.length} חודשים לתוכנית`;
+ document.querySelectorAll('.act').forEach(b=>b.setAttribute('aria-pressed',acts.has(b.dataset.a)));
+ const l=[...sel].sort((a,b)=>a-b),la=[...acts].sort((a,b)=>actKey(a)-actKey(b)),n=total();const box=$('#months');
+ box.innerHTML=n?'<b>מה שבחרתם לתוכנית</b>'+l.map(i=>`<span class="mt">${M[i]} · ${PLAN[i][0]}<button type="button" data-i="${i}" aria-label="הסרה">×</button></span>`).join('')+la.map(a=>`<span class="mt">${actName(a)}<button type="button" data-a="${a}" aria-label="הסרה">×</button></span>`).join(''):'<b>עוד לא בחרתם פעילויות</b>אפשר להוסיף פעילויות מהעונות ומהתוכנית לדוגמה, והן יצורפו לפנייה.';
+ $('#navCta').textContent=n?`בונים את 2027 (${n})`:'בונים את 2027';
+ $('#barTxt').textContent=n===1?'בחרתם פעילות אחת לתוכנית':`בחרתם ${n} פעילויות לתוכנית`;
  barState();};
-$('#months').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)toggle(+b.dataset.i);});
+$('#months').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)toggle(+b.dataset.i);const c=e.target.closest('button[data-a]');if(c)toggleAct(c.dataset.a);});
 
 /* form */
 const form=$('#form');
@@ -358,10 +371,10 @@ let sending=false;
 form.addEventListener('submit',async e=>{e.preventDefault();if(sending)return;let first=null;
  for(const id of Object.keys(msgs)){const el=$('#'+id),er=el.parentNode.querySelector('.err');const ok=el.value.trim()&&el.checkValidity()&&(id!=='tel'||/^0\d{8,9}$/.test(el.value.replace(/[\s\-().]/g,'').replace(/^\+972/,'0')));er.textContent=ok?'':msgs[id];if(!ok&&!first)first=el;}
  if(first){first.focus();return;}
- const org=$('#org').value.trim(),n=sel.size;
+ const org=$('#org').value.trim(),n=total();
  if(SHEET_URL){
   const data=new URLSearchParams({org,contact:$('#who').value.trim(),phone:$('#tel').value.trim(),email:$('#mail').value.trim(),
-   months:[...sel].sort((a,b)=>a-b).map(i=>M[i]+' – '+PLAN[i][0]).join(', '),
+   months:[...[...sel].sort((a,b)=>a-b).map(i=>M[i]+' – '+PLAN[i][0]),...[...acts].sort((a,b)=>actKey(a)-actKey(b)).map(actName)].join(', '),
    utm_source:qs.get('utm_source')||'',utm_medium:qs.get('utm_medium')||'',utm_campaign:qs.get('utm_campaign')||'',page:location.href.split('#')[0],website:$('#website').value});
   const btn=$('#submitBtn'),errEl=$('#sendErr');sending=true;btn.disabled=true;btn.textContent='שולחים...';errEl.textContent='';
   try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:data});}
@@ -369,14 +382,14 @@ form.addEventListener('submit',async e=>{e.preventDefault();if(sending)return;le
  }
  form.innerHTML='<div class="thanks"><div class="k">2027</div><h3 class="serif"></h3><p></p>'+(SHEET_URL?'':'<p class="mock" style="margin-top:16px">מוקאפ להצגה: הפרטים לא נשלחו.</p>')+'</div>';
  form.querySelector('h3').textContent=`תודה, ${org}!`;
- form.querySelector('p').textContent=n?`קיבלנו את הפרטים ואת ${n===1?'החודש שבחרתם':n+' החודשים שבחרתם'}. צוות בוץ יחזור אליכם כדי לבנות יחד את השנה שלכם.`:'קיבלנו את הפרטים. צוות בוץ יחזור אליכם כדי לבנות יחד את השנה שלכם.';
- sel.clear();barState();});
+ form.querySelector('p').textContent=n?`קיבלנו את הפרטים ואת ${n===1?'הפעילות שבחרתם':n+' הפעילויות שבחרתם'}. צוות בוץ יחזור אליכם כדי לבנות יחד את השנה שלכם.`:'קיבלנו את הפרטים. צוות בוץ יחזור אליכם כדי לבנות יחד את השנה שלכם.';
+ sel.clear();acts.clear();document.querySelectorAll('.act').forEach(b=>b.setAttribute('aria-pressed',false));$('#navCta').textContent='בונים את 2027';barState();});
 
 /* nav, parallax, plan bar */
 const top=$('#top'),hero=$('#hero'),himg=$('#heroImg'),yr=$('#year'),bar=$('#bar');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let formVisible=false;
-function barState(){bar.classList.toggle('show',sel.size>0&&!formVisible&&scrollY>hero.offsetHeight*.6);}
+function barState(){bar.classList.toggle('show',total()>0&&!formVisible&&scrollY>hero.offsetHeight*.6);}
 function onScroll(){const y=scrollY,h=hero.offsetHeight;top.classList.toggle('solid',y>h-90);
  if(!reduce&&y<h){himg.style.transform=`translateY(${y*.28}px)`;yr.style.transform=`translateY(${y*-.12}px)`;}
  barState();}
