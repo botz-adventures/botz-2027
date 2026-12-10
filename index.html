@@ -206,7 +206,7 @@ footer small{display:block;opacity:.4;font-size:12px;margin-top:6px}
  .card,.card.on{height:600px}
  .card.full{height:auto;min-height:600px}
  .card:not(.full) .body li:nth-child(n+4){display:none}
- .card .sname{display:block;font-size:46px;line-height:1;margin-bottom:8px}
+ .card .sname{display:block;position:absolute;z-index:2;top:14px;right:20px;font-size:84px;line-height:.9;text-shadow:0 2px 18px rgba(28,24,20,.45)}
  .card .body{opacity:1;transform:none;pointer-events:auto}
  .card .word{display:none}
  .card:not(.on) .tag{inset-inline-start:auto;inset-inline-end:18px;transform:none}
@@ -316,7 +316,7 @@ const seasonOf=i=>i<2?0:i<4?1:i<8?2:3;
 
 /* seasons accordion */
 const acc=$('#acc'),SHOW=4;
-acc.innerHTML=SEASONS.map((z,i)=>`<article class="card${i?'':' on'}" tabindex="0" data-i="${i}" aria-expanded="${!i}"><img src="img/${z.img}.jpg" alt="" loading="lazy"><span class="tag">${z.tag}</span><span class="word k">${z.word}</span><div class="body"><span class="sname k">${z.word}</span><h3>${z.h}</h3>${z.sub?`<p class="sub">${z.sub}</p>`:''}<p>${z.p}</p><ul>${z.items.map((t,k)=>`<li${k>=SHOW?' class="x"':''}>${t}</li>`).join('')}</ul>${z.items.length>SHOW?`<button type="button" class="more" aria-expanded="false" aria-label="עוד פעילויות"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}</div></article>`).join('');
+acc.innerHTML=SEASONS.map((z,i)=>`<article class="card${i?'':' on'}" tabindex="0" data-i="${i}" aria-expanded="${!i}"><img src="img/${z.img}.jpg" alt="" loading="lazy"><span class="tag">${z.tag}</span><span class="word k">${z.word}</span><span class="sname k" aria-hidden="true">${z.word}</span><div class="body"><h3>${z.h}</h3>${z.sub?`<p class="sub">${z.sub}</p>`:''}<p>${z.p}</p><ul>${z.items.map((t,k)=>`<li${k>=SHOW?' class="x"':''}>${t}</li>`).join('')}</ul>${z.items.length>SHOW?`<button type="button" class="more" aria-expanded="false" aria-label="עוד פעילויות"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}</div></article>`).join('');
 const cards=[...acc.children],dots=[...$('#dots').children];
 const setFull=(c,on)=>{c.classList.toggle('full',on);const b=c.querySelector('.more');if(b){b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'פחות פעילויות':'עוד פעילויות');}};
 const open=i=>cards.forEach((c,j)=>{if(j!==i&&c.classList.contains('on'))setFull(c,false);c.classList.toggle('on',j===i);c.setAttribute('aria-expanded',j===i)});
