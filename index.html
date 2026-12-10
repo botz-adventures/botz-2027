@@ -161,6 +161,7 @@ form .fs{grid-column:1/-1;opacity:.7;margin-top:-18px}
 .mock{grid-column:1/-1;font-size:12px;opacity:.5;text-align:center;margin-top:-12px}
 .hp{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none}
 html,body{overflow-x:clip}
+.privacy{font-size:13px;line-height:1.55;opacity:.7;margin-top:-8px}.privacy a{white-space:nowrap;color:inherit;text-decoration:underline;text-underline-offset:2px}
 .submit[disabled]{opacity:.6;cursor:wait;transform:none}
 .thanks{grid-column:1/-1;text-align:center;padding:40px 0}
 .thanks .k{font-size:110px;color:var(--mud)}
@@ -276,6 +277,7 @@ footer small{display:block;opacity:.4;font-size:12px;margin-top:6px}
 <div class="hp" aria-hidden="true"><label for="website">אתר</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 <button class="submit" type="submit" id="submitBtn">שלחו ונבנה יחד את 2027 ←</button>
 <p class="err full" id="sendErr" role="alert"></p>
+<p class="privacy full">הפרטים ישמשו את בוץ הרפתקאות רק כדי לחזור אליכם בנוגע לתוכנית השנתית, ולא יועברו לאף גורם אחר. לעיון בפרטים או למחיקתם: <a href="mailto:office@botz-adventures.co.il" dir="ltr">office@botz-adventures.co.il</a></p>
 <p class="mock" id="mockNote" hidden>מוקאפ להצגה: הטופס עדיין לא מחובר לגיליון.</p>
 </form>
 </div></section>
@@ -333,14 +335,14 @@ $('#months').addEventListener('click',e=>{const b=e.target.closest('button[data-
 
 /* form */
 const form=$('#form');
-const msgs={org:'נא למלא את שם הארגון',who:'נא למלא שם איש קשר',tel:'נא למלא מספר טלפון',mail:'נא למלא כתובת מייל תקינה'};
+const msgs={org:'נא למלא את שם הארגון',who:'נא למלא שם איש קשר',tel:'נא למלא מספר טלפון תקין',mail:'נא למלא כתובת מייל תקינה'};
 /* Google Apps Script web-app URL (ends with /exec). Leave empty to run as a mockup. */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbwBUsAkyofvP_PLrN0vDRN0WQNjcMgV_f4UpNPWfzsTbYDgbkdnJ0pvnePNsmXSRylL/exec';
 if(!SHEET_URL)$('#mockNote').hidden=false;
 const qs=new URLSearchParams(location.search);
 let sending=false;
 form.addEventListener('submit',async e=>{e.preventDefault();if(sending)return;let first=null;
- for(const id of Object.keys(msgs)){const el=$('#'+id),er=el.parentNode.querySelector('.err');const ok=el.value.trim()&&el.checkValidity();er.textContent=ok?'':msgs[id];if(!ok&&!first)first=el;}
+ for(const id of Object.keys(msgs)){const el=$('#'+id),er=el.parentNode.querySelector('.err');const ok=el.value.trim()&&el.checkValidity()&&(id!=='tel'||/^0\d{8,9}$/.test(el.value.replace(/[\s\-().]/g,'').replace(/^\+972/,'0')));er.textContent=ok?'':msgs[id];if(!ok&&!first)first=el;}
  if(first){first.focus();return;}
  const org=$('#org').value.trim(),n=sel.size;
  if(SHEET_URL){
