@@ -283,8 +283,6 @@ footer small{display:block;opacity:.4;font-size:12px;margin-top:6px}
 <p class="fs">כדי לבנות יחד תוכנית שנתית שתתאים בדיוק לארגון שלכם.</p>
 <div class="f"><label for="org">שם הארגון</label><input id="org" required autocomplete="organization"><span class="err"></span></div>
 <div class="f"><label for="who">שם איש או אשת קשר</label><input id="who" required autocomplete="name"><span class="err"></span></div>
-<div class="f"><label for="role">תפקיד</label><input id="role" autocomplete="organization-title"></div>
-<div class="f"><label for="size">מספר עובדים בארגון</label><select id="size"><option value="">בחרו</option><option>עד 50</option><option>51–200</option><option>201–500</option><option>501–1,000</option><option>מעל 1,000</option></select></div>
 <div class="f"><label for="tel">טלפון</label><input id="tel" type="tel" required autocomplete="tel" dir="ltr"><span class="err"></span></div>
 <div class="f"><label for="mail">כתובת מייל</label><input id="mail" type="email" required autocomplete="email" dir="ltr"><span class="err"></span></div>
 <div class="months" id="months"></div>
@@ -362,7 +360,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();if(sending)return;le
  if(first){first.focus();return;}
  const org=$('#org').value.trim(),n=sel.size;
  if(SHEET_URL){
-  const data=new URLSearchParams({org,contact:$('#who').value.trim(),role:$('#role').value.trim(),size:$('#size').value,phone:$('#tel').value.trim(),email:$('#mail').value.trim(),
+  const data=new URLSearchParams({org,contact:$('#who').value.trim(),phone:$('#tel').value.trim(),email:$('#mail').value.trim(),
    months:[...sel].sort((a,b)=>a-b).map(i=>M[i]+' – '+PLAN[i][0]).join(', '),
    utm_source:qs.get('utm_source')||'',utm_medium:qs.get('utm_medium')||'',utm_campaign:qs.get('utm_campaign')||'',page:location.href.split('#')[0],website:$('#website').value});
   const btn=$('#submitBtn'),errEl=$('#sendErr');sending=true;btn.disabled=true;btn.textContent='שולחים...';errEl.textContent='';
